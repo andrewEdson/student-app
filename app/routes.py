@@ -16,3 +16,19 @@ def initDB(*args, **kwargs):
 def index():
     allclasses = Class.query.all()
     return render_template("index.html", title="Course List", classes=allclasses)
+
+
+@app.route("/createclass/", methods=["GET", "POST"])
+def createClass():
+    form = ClassForm()
+    if form.validate_on_submit():
+        newClass = Class(
+            coursenum=form.coursenum.data,
+            title=form.title.data,
+            major=form.major.data.name,
+        )
+        db.session.add(newClass)
+        db.session.commit()
+        flash("Class" + newClass.major + "-" + newClass.coursenum + " created!")
+        redirect(url_for("index"))
+    return render_template("create_class.html", form=form)
