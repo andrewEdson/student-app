@@ -14,4 +14,5 @@ def initDB(*args, **kwargs):
 @app.route("/", methods=["GET"])
 @app.route("/index", methods=["GET"])
 def index():
-    return render_template("index.html", title="Course List")
+    allclasses = Class.query.all()
+    return render_template("index.html", title="Course List", classes=allclasses)
