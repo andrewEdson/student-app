@@ -1,7 +1,13 @@
-from app import db
+from app import db, login
 from enum import unique
 from datetime import datetime
 from werkzeug.security import check_password_hash, generate_password_hash
+from flask_login import UserMixin
+
+
+@login.user_loader
+def load_user(id):
+    return Student.query.get(int(id))
 
 
 class Class(db.Model):
@@ -28,7 +34,7 @@ class Major(db.Model):
         return "<Major name: {} - department: {}>".format(self.name, self.department)
 
 
-class Student(db.Model):
+class Student(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(64), unique=True, index=True)
     password_hash = db.Column(db.String(128))
@@ -47,4 +53,4 @@ class Student(db.Model):
         self.password_hash = generate_password_hash(password)
 
     def check_password(self, password):
-        return check_password_hash(self.passowrd_hash, password)
+        return check_password_hash(self.password_hash, password)

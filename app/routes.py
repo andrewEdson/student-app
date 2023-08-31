@@ -1,8 +1,10 @@
 from flask import render_template, flash, redirect, url_for, request
 from app import app, db
 
-from app.forms import ClassForm, RegistrationForm
+from app.forms import ClassForm, RegistrationForm, LoginForm
 from app.models import Class, Major, Student
+from flask_login import login_user, current_user, logout_user, login_required
+from datetime import datetime
 
 
 @app.before_request
@@ -18,12 +20,14 @@ def initDB(*args, **kwargs):
 
 @app.route("/", methods=["GET"])
 @app.route("/index", methods=["GET"])
+@login_required
 def index():
     allclasses = Class.query.all()
     return render_template("index.html", title="Course List", classes=allclasses)
 
 
 @app.route("/createclass/", methods=["GET", "POST"])
+@login_required
 def createClass():
     form = ClassForm()
     if form.validate_on_submit():
@@ -37,6 +41,13 @@ def createClass():
         flash("Class" + newClass.major + "-" + newClass.coursenum + " created!")
         return redirect(url_for("index"))
     return render_template("create_class.html", form=form)
+
+
+@app.before_request
+def before_request():
+    if current_user.is_authenticated:
+        current_user.last_seen = datetime.utcnow()
+        db.session.commit()
 
 
 @app.route("/register/", methods=["GET", "POST"])
@@ -56,3 +67,25 @@ def register():
         flash("Student " + newStudent.username + " created!")
         return redirect(url_for("index"))
     return render_template("register.html", form=form)
+
+
+@app.route("/login/", methods=["GET", "POST"])
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for("index"))
+    form = LoginForm()
+    if form.validate_on_submit():
+        student = Student.query.filter_by(username=form.username.data).first()
+        if (student is None) or (student.check_password(form.password.data) == False):
+            flash("Invalid username or password")
+            return redirect(url_for("login"))
+        login_user(student, remember=form.remember_me.data)
+        return redirect(url_for("index"))
+    return render_template("login.html", form=form)
+
+
+@app.route("/logout/", methods=["GET"])
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for("index"))
