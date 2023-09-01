@@ -1,7 +1,7 @@
 from flask import render_template, flash, redirect, url_for, request
 from app import app, db
 
-from app.forms import ClassForm, RegistrationForm, LoginForm
+from app.forms import ClassForm, RegistrationForm, LoginForm, EditForm
 from app.models import Class, Major, Student
 from flask_login import login_user, current_user, logout_user, login_required
 from datetime import datetime
@@ -92,5 +92,29 @@ def logout():
 
 
 @app.route("/display_profile", methods=["GET"])
+@login_required
 def display_profile():
     return render_template("display_profile.html", student=current_user)
+
+
+@app.route("/edit_profile", methods=["GET", "POST"])
+@login_required
+def edit_profile():
+    form = EditForm()
+    if request.method == "POST":
+        if form.validate_on_submit():
+            current_user.firstname = form.firstname.data
+            current_user.lastname = form.lastname.data
+            current_user.email = form.email.data
+            current_user.address = form.address.data
+            if form.password.data:
+                current_user.set_password(form.password.data)
+            db.session.commit()
+            flash("Student " + current_user.username + " updated!")
+            return redirect(url_for("display_profile"))
+    else:
+        form.firstname.data = current_user.firstname
+        form.lastname.data = current_user.lastname
+        form.email.data = current_user.email
+        form.address.data = current_user.address
+    return render_template("edit_profile.html", form=form)
