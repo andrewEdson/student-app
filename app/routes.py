@@ -50,7 +50,7 @@ def before_request():
         db.session.commit()
 
 
-@app.route("/register/", methods=["GET", "POST"])
+@app.route("/register", methods=["GET", "POST"])
 def register():
     form = RegistrationForm()
     if form.validate_on_submit():
@@ -69,7 +69,7 @@ def register():
     return render_template("register.html", form=form)
 
 
-@app.route("/login/", methods=["GET", "POST"])
+@app.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("index"))
@@ -84,8 +84,13 @@ def login():
     return render_template("login.html", form=form)
 
 
-@app.route("/logout/", methods=["GET"])
+@app.route("/logout", methods=["GET"])
 @login_required
 def logout():
     logout_user()
     return redirect(url_for("index"))
+
+
+@app.route("/display_profile", methods=["GET"])
+def display_profile():
+    return render_template("display_profile.html", student=current_user)
