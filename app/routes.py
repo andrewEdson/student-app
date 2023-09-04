@@ -118,3 +118,10 @@ def edit_profile():
         form.email.data = current_user.email
         form.address.data = current_user.address
     return render_template("edit_profile.html", form=form)
+
+
+@app.route("/roster/<classid>", methods=["GET"])
+@login_required
+def roster(classid):
+    theclass = Class.query.filter_by(id=classid).first()
+    return render_template("roster.html", title="Class Roster", current_class=theclass)
