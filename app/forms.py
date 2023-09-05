@@ -20,7 +20,7 @@ class ClassForm(FlaskForm):
     major = QuerySelectField(
         "Majors", query_factory=get_major, get_label=get_majorlabel, allow_blank=True
     )
-    submit = SubmitField("Post")
+    submit = SubmitField("Create")
 
 
 class RegistrationForm(FlaskForm):
@@ -75,5 +75,5 @@ class EditForm(FlaskForm):
                 )
 
 
-class EmptyForm(FlaskForm):
-    submit = SubmitField("Submit")
+# class EmptyForm(FlaskForm):
+#     submit = SubmitField("Submit")

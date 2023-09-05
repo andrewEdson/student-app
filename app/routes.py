@@ -98,11 +98,7 @@ def logout():
 @app.route("/display_profile", methods=["GET"])
 @login_required
 def display_profile():
-    return render_template(
-        "display_profile.html",
-        title="Display Profile",
-        student=current_user,
-    )
+    return render_template("display_profile.html", student=current_user)
 
 
 @app.route("/edit_profile", methods=["GET", "POST"])
@@ -139,16 +135,9 @@ def roster(classid):
 @login_required
 def enroll(classid):
     theclass = Class.query.filter_by(id=classid).first()
-    if theclass is None:
-        flash("Class with id {} not found.".format(classid))
-        return redirect(url_for("index"))
     current_user.enroll(theclass)
     db.session.commit()
-    flash(
-        "You are now enrolled in class {} {}!".format(
-            theclass.major, theclass.coursenum
-        )
-    )
+    flash("You have enrolled in " + theclass.major + "-" + theclass.coursenum)
     return redirect(url_for("index"))
 
 
@@ -156,14 +145,7 @@ def enroll(classid):
 @login_required
 def unenroll(classid):
     theclass = Class.query.filter_by(id=classid).first()
-    if theclass is None:
-        flash("Class with id {} not found.".format(classid))
-        return redirect(url_for("index"))
     current_user.unenroll(theclass)
     db.session.commit()
-    flash(
-        "You are now unenrolled in class {} {}!".format(
-            theclass.major, theclass.coursenum
-        )
-    )
+    flash("You have unenrolled in " + theclass.major + "-" + theclass.coursenum)
     return redirect(url_for("index"))
