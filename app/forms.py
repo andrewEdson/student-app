@@ -73,3 +73,7 @@ class EditForm(FlaskForm):
                 raise ValidationError(
                     "The email already exists. Please use a different email."
                 )
+
+
+class EmptyForm(FlaskForm):
+    submit = SubmitField("Submit")
