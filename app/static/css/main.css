@@ -60,3 +60,18 @@ a:hover {
 	padding: 25px;
 	margin: 10px 0px 10px 0px;
 }
+
+
+.ebutton {
+	width: 80px;
+	font-size: 18px;
+	margin: 10px 0px 0px 0px;
+	padding: 5px;
+	border: 1px solid grey;
+	background-color: rgb(192, 238, 192);
+}
+
+.ebutton:hover {
+	background-color: green;
+	color: white;
+}
