@@ -10,25 +10,12 @@ def load_user(id):
     return Student.query.get(int(id))
 
 
-enrolled = db.Table(
-    "enrolled",
-    db.Column("studentid", db.Integer, db.ForeignKey("student.id"), primary_key=True),
-    db.Column("classid", db.Integer, db.ForeignKey("class.id"), primary_key=True),
-)
-
-
 class Class(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     coursenum = db.Column(db.String(3))
     title = db.Column(db.String(150))
     major = db.Column(db.String(20), db.ForeignKey("major.name"))
-    roster = db.relationship(
-        "Student",
-        secondary=enrolled,
-        primaryjoin=(enrolled.c.classid == id),
-        lazy="dynamic",
-        overlaps="classes",
-    )
+    roster = db.relationship("Enrolled", back_populates="classenrolled")
 
     def __repr__(self):
         return "<Class id: {} - coursenum: {}, titel: {}, major: {}>".format(
@@ -57,13 +44,7 @@ class Student(UserMixin, db.Model):
     address = db.Column(db.String(200))
     email = db.Column(db.String(120), unique=True, index=True)
     last_seen = db.Column(db.DateTime, default=datetime.utcnow)
-    classes = db.relationship(
-        "Class",
-        secondary=enrolled,
-        primaryjoin=(enrolled.c.studentid == id),
-        lazy="dynamic",
-        overlaps="roster",
-    )
+    classes = db.relationship("Enrolled", back_populates="studentenrolled")
 
     def __repr__(self):
         return "<Student {} - {} {} - {}>".format(
@@ -78,14 +59,51 @@ class Student(UserMixin, db.Model):
 
     def enroll(self, newClass):
         if not self.is_enrolled(newClass):
-            self.classes.append(newClass)
+            newEnrollment = Enrolled(classenrolled=newClass)
+            self.classes.append(newEnrollment)
+            db.session.commit()
 
     def is_enrolled(self, newClass):
-        return self.classes.filter(enrolled.c.classid == newClass.id).count() > 0
+        return (
+            Enrolled.query.filter_by(studentid=self.id)
+            .filter_by(classid=newClass.id)
+            .count()
+            > 0
+        )
 
-    def unenroll(self, newClass):
-        if self.is_enrolled(newClass):
-            self.classes.remove(newClass)
+    def unenroll(self, oldClass):
+        if self.is_enrolled(oldClass):
+            curEnrollment = (
+                Enrolled.query.filter_by(studentid=self.id)
+                .filter_by(classid=oldClass.id)
+                .first()
+            )
+            db.session.delete(curEnrollment)
+            db.session.commit()
 
     def enrolledCourses(self):
         return self.classes
+
+    def getEnrollmentDate(self, theClass):
+        if self.is_enrolled(theClass):
+            return (
+                Enrolled.query.filter_by(studentid=self.id)
+                .filter_by(classid=theClass.id)
+                .first()
+                .enrolldate
+            )
+        else:
+            return None
+
+
+class Enrolled(db.Model):
+    studentid = db.Column(db.Integer, db.ForeignKey("student.id"), primary_key=True)
+    classid = db.Column(db.Integer, db.ForeignKey("class.id"), primary_key=True)
+    enrolldate = db.Column(db.DateTime, default=datetime.utcnow)
+    studentenrolled = db.relationship("Student")
+    classenrolled = db.relationship("Class")
+
+    def __repr__(self):
+        return "<Enrollment class: {} - student: {} date: {}>".format(
+            self.classid, self.studentid, self.enrolldate
+        )
