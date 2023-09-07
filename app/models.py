@@ -117,7 +117,7 @@ class StudentMajor(db.Model):
     )
     studentid = db.Column(db.Integer, db.ForeignKey("student.id"), primary_key=True)
     startdate = db.Column(db.DateTime)
-    primary = db.Coumn(db.Boolean)
+    primary = db.Column(db.Boolean)
     _student = db.relationship("Student")
     _major = db.relationship("Major")
 

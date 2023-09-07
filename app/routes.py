@@ -32,7 +32,7 @@ def index():
 
 @app.route("/createclass/", methods=["GET", "POST"])
 @login_required
-def createClass():
+def createclass():
     form = ClassForm()
     if form.validate_on_submit():
         newClass = Class(
