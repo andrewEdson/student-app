@@ -5,15 +5,32 @@ from flask_login import LoginManager
 from flask_moment import Moment
 from flask_bootstrap import Bootstrap
 
-app = Flask(__name__)
-app.config.from_object(Config)
-db = SQLAlchemy(app)
-bootstrap = Bootstrap(app)
-
-login = LoginManager(app)
-login.login_view = "login"
-
-moment = Moment(app)
+db = SQLAlchemy()
+bootstrap = Bootstrap()
+login = LoginManager()
+login.login_view = "auth.login"
+moment = Moment()
 
 
-from app import routes, models, errors
+def create_app(config_class=Config):
+    app = Flask(__name__)
+    app.config.from_object(Config)
+    app.static_folder = Config.STATIC_FOLDER
+    app.template_folder = Config.TEMPLATES_FOLDER
+
+    db.init_app(app)
+    login.init_app(app)
+    moment.init_app(app)
+    bootstrap.init_app(app)
+
+    # blueprint registration
+    from app.Controller.errors import errors_blueprint as errors
+
+    app.register_blueprint(errors)
+    from app.Controller.auth_routes import auth_blueprint as auth
+
+    app.register_blueprint(auth)
+    from app.Controller.routes import routes_blueprint as routes
+
+    app.register_blueprint(routes)
+    return app

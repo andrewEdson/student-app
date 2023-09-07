@@ -17,6 +17,6 @@
 {% endif %}
 
 {% if student == current_user %}
-<td><a href="{{ url_for('edit_profile') }}" class="button">Edit Profile</a></td>
+<td><a href="{{ url_for('routes.edit_profile') }}" class="button">Edit Profile</a></td>
 {% endif %}
 {% endblock %}
