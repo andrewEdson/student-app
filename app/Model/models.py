@@ -36,7 +36,7 @@ class Major(db.Model):
         return "<Major name: {} - department: {}>".format(self.name, self.department)
 
 
-class Student(UserMixin, db.Model):
+class Student(UserMixin, db.Model): 
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(64), unique=True, index=True)
     password_hash = db.Column(db.String(128))
